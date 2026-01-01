@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Quiz Practice</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+        :root {
+            --primary: #5c6bc0;
+            --secondary: #3949ab;
+            --success: #66bb6a;
+            --error: #ef5350;
+            --light: #f5f7fa;
+            --dark: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background: #fff;
+            width: 100%;
+            max-width: 700px;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+
+        .title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .score-badge {
+            background: var(--light);
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        /* Question Section */
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        /* Options */
+        .option-list {
+            list-style: none;
+        }
+
+        .option {
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background: #e8eaf6;
+        }
+
+        .option.correct {
+            border-color: var(--success);
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .option.wrong {
+            border-color: var(--error);
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            background: var(--secondary);
+        }
+
+        .btn-next {
+            display: none;
+        }
+
+        /* Result Screen */
+        .result-box {
+            text-align: center;
+            display: none;
+        }
+
+        .icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+
+        .result-text {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #555;
+        }
+
+        .score-big {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div id="quiz-box">
+            <div class="header">
+                <div class="title">English Proficiency Quiz</div>
+                <div class="score-badge">Score: <span id="score">0</span></div>
+            </div>
+
+            <div class="question-text" id="question">
+                </div>
+
+            <ul class="option-list" id="option-list">
+                </ul>
+
+            <div class="footer">
+                <div>Question <span id="q-curr">1</span> of <span id="q-total">0</span></div>
+                <button class="btn btn-next" id="next-btn" onclick="nextQuestion()">Next Question &raquo;</button>
+            </div>
+        </div>
+
+        <div id="result-box" class="result-box">
+            <div class="icon">🏆</div>
+            <h2>Quiz Completed!</h2>
+            <div class="result-text">You have completed the test. Here is your result:</div>
+            <div class="score-big"><span id="final-score">0</span> / <span id="final-total">0</span></div>
+            <button class="btn" onclick="location.reload()">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        // Database Soal (Extracted from User Document)
+        const questions = [
+            {
+                numb: 1,
+                question: "The words below are the names of items you will find in an office, except…",
+                answer: "Lawnmower",
+                options: ["Computer", "Filing cabinet", "Fax machine", "Lawnmower"]
+            },
+            {
+                numb: 2,
+                question: "Which one from the sentences below has proper punctuation?",
+                answer: "I need to buy eggs, milk, lettuce, and bread.",
+                options: [
+                    "What time did you go to the movies last night.",
+                    "I need to buy eggs, milk, lettuce, and bread.",
+                    "My best friend, is going to the mall today.",
+                    "Hey! Can you hear me!"
+                ]
+            },
+            {
+                numb: 3,
+                question: "Which one from the sentences below has proper capitalization?",
+                answer: "George visited the Grand Canyon last week.",
+                options: [
+                    "The Sydney Opera House is a gorgeous Building.",
+                    "She has a friend from London, england.",
+                    "George visited the Grand Canyon last week.",
+                    "Abraham lincoln was the sixteenth president."
+                ]
+            },
+            {
+                numb: 4,
+                question: "Which one from the sentences below has the proper grammar?",
+                answer: "Meetings are important for connecting colleagues, sharing ideas, and for fostering innovation and creativity.",
+                options: [
+                    "The term 'small talk' is frequently using in and outside of the business world.",
+                    "The short-term benefits of sending professional business emails is enhanced productivity, optimal cooperation, and a minimal amount of wasted resources.",
+                    "Meetings are important for connecting colleagues, sharing ideas, and for fostering innovation and creativity.",
+                    "Toyota is the large car manufacturer in the world today."
+                ]
+            },
+            {
+                numb: 5,
+                question: "The sentences below are examples of descriptive sentences, except….",
+                answer: "Everybody saw the accident.",
+                options: [
+                    "The autumn sky was as bright as Zeus’ eyes.",
+                    "The left side of the outfit is light blue, and the right side is red.",
+                    "The clown wears a fluffy, two-tone nylon costume.",
+                    "Everybody saw the accident."
+                ]
+            },
+            {
+                numb: 6,
+                question: "Which one of the options below is an example of salutation?",
+                answer: "Dear Sir or Madam",
+                options: [
+                    "Allow me to introduce myself",
+                    "I hope you're doing well",
+                    "I appreciate your quick response",
+                    "Dear Sir or Madam"
+                ]
+            },
+            {
+                numb: 7,
+                question: "Which one of the options below is an example of opening in an email?",
+                answer: "I'm writing to follow up on my previous email.",
+                options: [
+                    "Best wishes,",
+                    "I'm writing to follow up on my previous email.",
+                    "I look forward to working with you.",
+                    "Yours sincerely,"
+                ]
+            },
+            {
+                numb: 8,
+                question: "Which one of the options below is an example of expression that you will find in body email?",
+                answer: "I’m deeply disappointed about the disrespectful treatment I received in your store.",
+                options: [
+                    "If you have any further questions, please do not hesitate to contact me.",
+                    "It’s great to hear from you.",
+                    "I’m deeply disappointed about the disrespectful treatment I received in your store.",
+                    "With many thanks and best wishes"
+                ]
+            },
+            {
+                numb: 9,
+                question: "Which one of the options below is an example of closing in an email?",
+                answer: "I am pleased to introduce you to the new Customer Support Representative.",
+                options: [
+                    "I am looking forward to hearing from you.",
+                    "I am pleased to introduce you to the new Customer Support Representative.",
+                    "To whom it may concern",
+                    "I am writing to thank you for all your help."
+                ]
+            },
+            {
+                numb: 10,
+                question: "The options below are examples of common closings for emails written to an acquaintance, except…",
+                answer: "Best regards,",
+                options: [
+                    "Best regards,",
+                    "Yours sincerely,",
+                    "Respectfully,",
+                    "With love,"
+                ]
+            },
+            {
+                numb: 11,
+                question: "Which one of the options below is a part of a memo?",
+                answer: "Name of sender and recipient",
+                options: ["CC", "Signature", "Name of sender and recipient", "BCC"]
+            },
+            {
+                numb: 12,
+                question: "Which one of the options below is a part of an email?",
+                answer: "Subject",
+                options: ["References", "Subject", "Recommendation", "Title"]
+            },
+            {
+                numb: 13,
+                question: "Which one of the options below is a part of a letter?",
+                answer: "Salutation",
+                options: ["Salutation", "BCC", "CC", "Title"]
+            },
+            {
+                numb: 14,
+                question: "The options below are different kinds of business documents, except…",
+                answer: "Business card",
+                options: ["Business card", "Memo", "Report", "Presentation"]
+            },
+            {
+                numb: 15,
+                question: "The options below are parts of a report except…",
+                answer: "Confirmation",
+                options: ["Introduction", "Confirmation", "Conclusion", "Recommendation"]
+            },
+            {
+                numb: 16,
+                question: "Which one of the options below is an example of expression of complaint?",
+                answer: "This letter is to notify you about a problem I am having with the computer that I bought at your store on the 25th of January.",
+                options: [
+                    "Will you please send us the price list of your electrical equipment?",
+                    "In response to your enquiry, please find attached to this email our price list.",
+                    "I really appreciate you taking the time to write me a letter of reference for the job at Acme Retail.",
+                    "This letter is to notify you about a problem I am having with the computer that I bought at your store on the 25th of January."
+                ]
+            },
+            {
+                numb: 17,
+                question: "Which one of the options below is an example of expression of request for a catalogue?",
+                answer: "I am very interested in seeing what vitamins and health products your company sells and therefore, please send me your current catalogue.",
+                options: [
+                    "This letter is to notify you about a problem I am having with the computer that I bought at your store on the 25th of January.",
+                    "I really appreciate you taking the time to write me a letter of reference for the job at Acme Retail.",
+                    "I am very interested in seeing what vitamins and health products your company sells and therefore, please send me your current catalogue.",
+                    "In response to your enquiry, please find attached to this email our price list."
+                ]
+            },
+            {
+                numb: 18,
+                question: "Which one of the options below is an example of expression of thanking?",
+                answer: "I really appreciate you taking the time to write me a letter of reference for the job at Acme Retail.",
+                options: [
+                    "I really appreciate you taking the time to write me a letter of reference for the job at Acme Retail.",
+                    "This letter is to notify you about a problem I am having with the computer that I bought at your store on the 25th of January.",
+                    "In response to your enquiry, please find attached to this email our price list.",
+                    "Will you please send us the price list of your electrical equipment?"
+                ]
+            },
+            {
+                numb: 19,
+                question: "Which one of the options below is an example of an expression of responding to a request for a price list?",
+                answer: "In response to your enquiry, please find attached to this email our price list.",
+                options: [
+                    "I really appreciate you taking the time to write me a letter of reference for the job at Acme Retail.",
+                    "In response to your enquiry, please find attached to this email our price list.",
+                    "This letter is to notify you about a problem I am having with the computer that I bought at your store on the 25th of January.",
+                    "Will you please send us the price list of your electrical equipment?"
+                ]
+            },
+            {
+                numb: 20,
+                question: "Which one of the options below is an example of an expression of responding to a customer’s complaint?",
+                answer: "I really apologize to hear that your experience with our company has not met your expectations.",
+                options: [
+                    "This letter is to notify you about a problem I am having with the computer that I bought at your store on the 25th of January.",
+                    "Will you please send us the price list of your electrical equipment?",
+                    "I really apologize to hear that your experience with our company has not met your expectations.",
+                    "I really appreciate you taking the time to write me a letter of reference for the job at Acme Retail."
+                ]
+            },
+            {
+                numb: 21,
+                question: "Which one of the options below is not an essential part of a CV?",
+                answer: "Hobbies and interests",
+                options: ["Employment history", "Personal details", "Background of education", "Hobbies and interests"]
+            },
+            {
+                numb: 22,
+                question: "Which one of the options below is an example of a statement in a cover letter explaining about yourself?",
+                answer: "I have been working in the food and beverage industry for the last 15 years.",
+                options: [
+                    "I am writing in reference to the job advertisement I recently saw on XYZ.com.",
+                    "I have been working in the food and beverage industry for the last 15 years.",
+                    "It is with great pleasure that I submit my application for the waiter position at The Flagship Restaurant.",
+                    "Thank you for taking the time to read my resume and cover letter."
+                ]
+            },
+            {
+                numb: 23,
+                question: "Which one of the options below is an example of a statement in a cover letter explaining where you found the job ads?",
+                answer: "I am writing in reference to the job advertisement I recently saw on XYZ.com.",
+                options: [
+                    "Thank you for taking the time to read my resume and cover letter.",
+                    "It is with great pleasure that I submit my application for the waiter position at The Flagship Restaurant.",
+                    "I have been working in the food and beverage industry for the last 15 years.",
+                    "I am writing in reference to the job advertisement I recently saw on XYZ.com."
+                ]
+            },
+            {
+                numb: 24,
+                question: "Which one of the options below is an example expression of a statement in a cover letter explaining your interest in the position advertised?",
+                answer: "It is with great pleasure that I submit my application for the waiter position at The Flagship Restaurant.",
+                options: [
+                    "It is with great pleasure that I submit my application for the waiter position at The Flagship Restaurant.",
+                    "I am writing in reference to the job advertisement I recently saw on XYZ.com.",
+                    "Thank you for taking the time to read my resume and cover letter.",
+                    "I have been working in the food and beverage industry for the last 15 years."
+                ]
+            },
+            {
+                numb: 25,
+                question: "Which one of the options below is an example of a statement in a cover letter thanking the recruitment officer?",
+                answer: "Thank you for taking the time to read my resume and cover letter.",
+                options: [
+                    "Thank you for taking the time to read my resume and cover letter.",
+                    "I am writing in reference to the job advertisement I recently saw on XYZ.com.",
+                    "It is with great pleasure that I submit my application for the waiter position at The Flagship Restaurant.",
+                    "I have been working in the food and beverage industry for the last 15 years"
+                ]
+            },
+            {
+                numb: 26,
+                question: "Which one of the options below is an expression of making an appointment?",
+                answer: "When would be a good time to meet you?",
+                options: [
+                    "That’s perfect. See you on Wednesday at 10.",
+                    "I’m sorry, I won’t be able to make it on Sunday.",
+                    "When would be a good time to meet you?",
+                    "Would it be possible to arrange another time later in the week?"
+                ]
+            },
+            {
+                numb: 27,
+                question: "Which one of the options below is an expression of rescheduling an appointment?",
+                answer: "Would it be possible to arrange another time later in the week?",
+                options: [
+                    "Would it be possible to arrange another time later in the week?",
+                    "I’m sorry, I won’t be able to make it on Sunday.",
+                    "That’s perfect. See you on Wednesday at 10.",
+                    "When would be a good time to meet you?"
+                ]
+            },
+            {
+                numb: 28,
+                question: "Which one of the options below is an expression of agreeing to an appointment?",
+                answer: "That’s perfect. See you on Wednesday at 10.",
+                options: [
+                    "Would it be possible to arrange another time later in the week?",
+                    "I’m sorry, I won’t be able to make it on Wednesday.",
+                    "When would be a good time to meet you?",
+                    "That’s perfect. See you on Wednesday at 10."
+                ]
+            },
+            {
+                numb: 29,
+                question: "Which one of the options below is an expression of agreeing to a negotiation?",
+                answer: "I think your proposal is acceptable.",
+                options: [
+                    "I’m afraid we can’t agree on that.",
+                    "We might be able to work on it if you could provide us with the samples.",
+                    "Unfortunately, our position is different from yours.",
+                    "I think your proposal is acceptable."
+                ]
+            },
+            {
+                numb: 30,
+                question: "Which one of the options below is an expression of refusing an offer in a negotiation?",
+                answer: "I’m afraid we can’t agree on that.",
+                options: [
+                    "I agree with your suggestion.",
+                    "I’m afraid we can’t agree on that.",
+                    "I think your proposal is acceptable.",
+                    "That sounds great to us."
+                ]
+            },
+            {
+                numb: 31,
+                question: "Which one from the expression below is a formal English language?",
+                answer: "Essential measures should be undertaken at the earliest opportunity.",
+                options: [
+                    "I’m happy to say that my proposal was accepted.",
+                    "Essential measures should be undertaken at the earliest opportunity.",
+                    "Don't send anything off until you're told to.",
+                    "You should do whatever you have to as soon as you can."
+                ]
+            },
+            {
+                numb: 32,
+                question: "Which one from the expression below is an informal English language?",
+                answer: "Before Europeans discovered America, they didn't eat potatoes.",
+                options: [
+                    "The inclement climatic conditions obliged the President to return earlier than scheduled.",
+                    "Before Europeans discovered America, they didn't eat potatoes.",
+                    "Research has shown that learning a second language can expand the reasoning capability of the brain.",
+                    "Please await instructions before dispatching items."
+                ]
+            },
+            {
+                numb: 33,
+                question: "Which one from the expression below is a cliché?",
+                answer: "Last but not least",
+                options: ["Due to the fact that", "A large number of", "In the near future", "Last but not least"]
+            },
+            {
+                numb: 34,
+                question: "Which one from the expression below is slang?",
+                answer: "Dude",
+                options: ["Go ahead", "OMG", "Dude", "Stand up"]
+            },
+            {
+                numb: 35,
+                question: "Which one from the expression below is an abbreviation?",
+                answer: "FYI",
+                options: ["Bro", "I’mma", "FYI", "Hip"]
+            },
+            {
+                numb: 36,
+                question: "The words below are the names of items you will find in an office, except… (Repeated)",
+                answer: "Duvet",
+                options: ["Duvet", "Printer", "Paper tray", "File folder"]
+            },
+            {
+                numb: 37,
+                question: "Which one from the sentences below has proper punctuation? (Repeated)",
+                answer: "You don't know me well, do you?",
+                options: ["You don't know me well, do you?", "Stop you can't go any further!", "In summer, its way too hot around here.", "Kevin, Lillian, and Thomas are on their way to Dayton Ohio."]
+            },
+            {
+                numb: 38,
+                question: "Which one from the sentences below has proper capitalization? (Repeated)",
+                answer: "He received a bachelor's degree from the University of Colorado.",
+                options: [
+                    "He received a bachelor's degree from the University of Colorado.",
+                    "The Senator was talking to the President.",
+                    "He was born in New York city.",
+                    "My favourite book is 'The Fellowship Of The Ring'."
+                ]
+            },
+            {
+                numb: 39,
+                question: "Which one from the sentences below has the proper grammar? (Repeated)",
+                answer: "In the last ten years, increasing use of social media and online platforms have allowed companies to connect with customers in new ways.",
+                options: [
+                    "Studies has found that working together make people more motivated and helps them perform much better.",
+                    "In the last ten years, increasing use of social media and online platforms have allowed companies to connect with customers in new ways.",
+                    "The first step to understanding the role of collaboration in negotiations is to realise that it is not always a competitiveness situation.",
+                    "Conflict at work can affects the motivation and well-being of staff and create stress."
+                ]
+            },
+            {
+                numb: 40,
+                question: "Which one from the sentences below is an example of a descriptive sentence?",
+                answer: "His deep and soulful blue eyes were like the color of the ocean.",
+                options: [
+                    "One of the hardest things I've ever had to do was learn how to swim.",
+                    "His deep and soulful blue eyes were like the color of the ocean.",
+                    "The doctor has taken an oath to protect her patients.",
+                    "The team should shake hands with their opponents."
+                ]
+            },
+            {
+                numb: 41,
+                question: "Which one of the expressions below can be found in the opening of an email?",
+                answer: "I hope this email finds you well.",
+                options: [
+                    "To Whom It May Concern",
+                    "I would also appreciate it if you could explain the current issues with the delivery system.",
+                    "I hope this email finds you well.",
+                    "I look forward to hearing from you."
+                ]
+            },
+            {
+                numb: 42,
+                question: "Which one of the expressions below can be found in a body email?",
+                answer: "I would also appreciate it if you could explain the current issues with the delivery system.",
+                options: [
+                    "I look forward to hearing from you.",
+                    "I hope this email finds you well.",
+                    "I would also appreciate it if you could explain the current issues with the delivery system.",
+                    "To Whom It May Concern"
+                ]
+            },
+            {
+                numb: 43,
+                question: "Which one of the options below is an example of closing in an email?",
+                answer: "I look forward to hearing from you.",
+                options: [
+                    "I would also appreciate it if you could explain the current issues with the delivery system.",
+                    "To Whom It May Concern",
+                    "I look forward to hearing from you.",
+                    "I hope this email finds you well."
+                ]
+            },
+            {
+                numb: 44,
+                question: "The options below are examples of common sign off for emails written to an acquaintance, except…",
+                answer: "Cheers,",
+                options: ["Best wishes,", "Sincerely,", "Kind regards,", "Cheers,"]
+            },
+            {
+                numb: 45,
+                question: "Which one of the options below is a part of a memo?",
+                answer: "Subject",
+                options: ["Attachment", "CC", "Objective", "Subject"]
+            },
+            {
+                numb: 46,
+                question: "Which one of the options below is a part of an email?",
+                answer: "Attachment",
+                options: ["Conclusion", "Title", "Attachment", "Objective"]
+            },
+            {
+                numb: 47,
+                question: "Which one of the options below is a part of a letter?",
+                answer: "Complimentary close",
+                options: ["BCC", "Title", "CC", "Complimentary close"]
+            },
+            {
+                numb: 48,
+                question: "The options below are different kinds of business documents, except…",
+                answer: "Dissertation",
+                options: ["Dissertation", "Proposal", "Email", "Report"]
+            },
+            {
+                numb: 49,
+                question: "The options below are parts of a report except…",
+                answer: "Salutation",
+                options: ["Title", "Introduction", "Conclusion", "Salutation"]
+            },
+            {
+                numb: 50,
+                question: "Which one of the options below is an example of expression of request for a catalogue?",
+                answer: "We would like you to send us a copy of your latest catalogue along with copies of descriptive leaflets that could be passed on to prospective customers.",
+                options: [
+                    "We are pleased to enclose the required information requested in the form of our pricelist meant to be passed on to customers.",
+                    "I am disappointed because I was billed the wrong amount.",
+                    "You are always such a help, and I appreciate your support in every way.",
+                    "We would like you to send us a copy of your latest catalogue along with copies of descriptive leaflets that could be passed on to prospective customers."
+                ]
+            },
+            {
+                numb: 51,
+                question: "Which one of the options below is an example of an expression of responding to a request for a price list?",
+                answer: "We are pleased to enclose the required information requested in the form of our pricelist meant to be passed on to customers.",
+                options: [
+                    "I am confident that my experience as well as my research and writing skills qualify me for consideration.",
+                    "In response to your enquiry, please find attached to this email our price list.",
+                    "We are pleased to enclose the required information requested in the form of our pricelist meant to be passed on to customers.",
+                    "I have forwarded your complaint to our corporate customer experience team."
+                ]
+            },
+            {
+                numb: 52,
+                question: "Which one of the options below is an example of expression of complaint?",
+                answer: "I am disappointed because I was billed the wrong amount.",
+                options: [
+                    "We would like you to send us a copy of your latest catalogue...",
+                    "You are always such a help, and I appreciate your support in every way.",
+                    "We are pleased to enclose the required information...",
+                    "I am disappointed because I was billed the wrong amount."
+                ]
+            },
+            {
+                numb: 53,
+                question: "Which one of the options below is an example of an expression of responding to a customer’s complaint?",
+                answer: "I have forwarded your complaint to our corporate customer experience team and we will do everything we can to make sure this doesn’t happen again.",
+                options: [
+                    "In response to your enquiry, please find attached to this email our price list.",
+                    "I have forwarded your complaint to our corporate customer experience team and we will do everything we can to make sure this doesn’t happen again.",
+                    "I am confident that my experience as well as my research and writing skills qualify me for consideration.",
+                    "We are pleased to enclose the required information..."
+                ]
+            },
+            {
+                numb: 54,
+                question: "Which one of the options below is an expression that you will find in an opening of a thanking letter/email?",
+                answer: "I’m happy to report that I have just accepted a new position with XYZ Company.",
+                options: [
+                    "I am disappointed because I was billed the wrong amount.",
+                    "I’m happy to report that I have just accepted a new position with XYZ Company.",
+                    "Again, thank you very much. I greatly appreciate your assistance with my job search.",
+                    "I would like to thank you for the invaluable support you provided to me..."
+                ]
+            },
+            {
+                numb: 55,
+                question: "Which one of the options below is an expression that you will find in a body of a thanking letter/email?",
+                answer: "I’m happy to report that I have just accepted a new position with XYZ Company.",
+                options: [
+                    "Again, thank you very much. I greatly appreciate your assistance with my job search.",
+                    "I am disappointed because I was billed the wrong amount.",
+                    "I would like to thank you for the invaluable support you provided to me during my recent career search.",
+                    "I’m happy to report that I have just accepted a new position with XYZ Company."
+                ]
+            },
+            {
+                numb: 56,
+                question: "Which one of the options below is an example of a statement in a cover letter explaining about yourself?",
+                answer: "I have excellent time-management skills, possess the ability to work any shift, am eager to learn and always strive to make everyone feel welcome and comfortable.",
+                options: [
+                    "The opportunity to potentially work for your company...",
+                    "I am delighted to have the opportunity to apply...",
+                    "Thank you for considering my application...",
+                    "I have excellent time-management skills, possess the ability to work any shift, am eager to learn and always strive to make everyone feel welcome and comfortable."
+                ]
+            },
+            {
+                numb: 57,
+                question: "Which one of the options below is an example of a statement in a cover letter explaining where you found the job ads?",
+                answer: "I am delighted to have the opportunity to apply for the position of Administrative Specialist at your company that you advertised this week in the Daily Herald Tribune.",
+                options: [
+                    "I am delighted to have the opportunity to apply for the position of Administrative Specialist at your company that you advertised this week in the Daily Herald Tribune.",
+                    "The opportunity to potentially work for your company...",
+                    "Thank you for considering my application...",
+                    "I have excellent time-management skills..."
+                ]
+            },
+            {
+                numb: 58,
+                question: "Which one of the options below is an example of a statement in a cover letter thanking the recruitment officer?",
+                answer: "Thank you for considering my application and I welcome the opportunity to discuss how my qualifications would be and your company’s continued success.",
+                options: [
+                    "I am delighted to have the opportunity to apply...",
+                    "Thank you for considering my application and I welcome the opportunity to discuss how my qualifications would be and your company’s continued success.",
+                    "The opportunity to potentially work for your company...",
+                    "I have excellent time-management skills..."
+                ]
+            },
+            {
+                numb: 59,
+                question: "The options below are essential parts of a CV, except…",
+                answer: "LinkedIn account",
+                options: ["History of courses", "Training experience", "Reference list", "LinkedIn account"]
+            },
+            {
+                numb: 60,
+                question: "Which one of the options below is an expression of making an appointment?",
+                answer: "Would you like to meet me at your office tomorrow afternoon?",
+                options: [
+                    "Could you explain the first part please?",
+                    "Would you like to meet me at your office tomorrow afternoon?",
+                    "Am I making myself clear?",
+                    "Would it be possible to arrange another time later in the week?"
+                ]
+            },
+            {
+                numb: 61,
+                question: "Which one of the options below is an expression of rescheduling an appointment?",
+                answer: "Would it be possible to arrange another time later in the week?",
+                options: [
+                    "Could you explain the first part please?",
+                    "Would you like to meet me at your office tomorrow afternoon?",
+                    "Am I making myself clear?",
+                    "Would it be possible to arrange another time later in the week?"
+                ]
+            },
+            {
+                numb: 62,
+                question: "Which one of the options below is an expression requesting an explanation?",
+                answer: "Could you explain the first part please?",
+                options: [
+                    "Am I making myself clear?",
+                    "Could you explain the first part please?",
+                    "Would you like to meet me at your office tomorrow afternoon?",
+                    "Would it be possible to arrange another time later in the week?"
+                ]
+            },
+            {
+                numb: 63,
+                question: "Which one of the options below is an expression of agreeing to a negotiation?",
+                answer: "I believe we can both agree that this solution is fair.",
+                options: [
+                    "I'm afraid I had something different in mind.",
+                    "We are ready to accept your offer; however, there would be one condition.",
+                    "I believe we can both agree that this solution is fair.",
+                    "Unfortunately, it seems that we are unable to reach consensus here."
+                ]
+            },
+            {
+                numb: 64,
+                question: "Which one of the options below is an expression of refusing an offer in a negotiation?",
+                answer: "I'm afraid I had something different in mind.",
+                options: [
+                    "Unfortunately, it seems that we are unable to reach consensus here.",
+                    "I believe we can both agree that this solution is fair.",
+                    "I'm afraid I had something different in mind.",
+                    "We are ready to accept your offer; however, there would be one condition."
+                ]
+            },
+            {
+                numb: 65,
+                question: "Which one of the options below is an example expression of breaking off a negotiation?",
+                answer: "Unfortunately, it seems that we are unable to reach consensus here.",
+                options: [
+                    "I believe we can both agree that this solution is fair.",
+                    "Unfortunately, it seems that we are unable to reach consensus here.",
+                    "We are ready to accept your offer; however, there would be one condition.",
+                    "I'm afraid I had something different in mind."
+                ]
+            },
+            {
+                numb: 66,
+                question: "Which one of the options below is an example expression of compromising in a negotiation?",
+                answer: "We are ready to accept your offer; however, there would be one condition.",
+                options: [
+                    "We are ready to accept your offer; however, there would be one condition.",
+                    "I believe we can both agree that this solution is fair.",
+                    "I'm afraid I had something different in mind.",
+                    "Unfortunately, it seems that we are unable to reach consensus here."
+                ]
+            },
+            {
+                numb: 67,
+                question: "Which expression below is commonly found in a summary?",
+                answer: "To sum up",
+                options: ["To sum up", "Nevertheless", "However", "To begin with"]
+            }
+        ];
+
+        // Logic
+        const quizBox = document.getElementById("quiz-box");
+        const resultBox = document.getElementById("result-box");
+        const questionText = document.getElementById("question");
+        const optionList = document.getElementById("option-list");
+        const nextBtn = document.getElementById("next-btn");
+        const currentScoreEl = document.getElementById("score");
+        const qCurr = document.getElementById("q-curr");
+        const qTotal = document.getElementById("q-total");
+
+        let questionCount = 0;
+        let userScore = 0;
+
+        // Initialize
+        qTotal.innerText = questions.length;
+        loadQuestion(0);
+
+        function loadQuestion(index) {
+            const data = questions[index];
+            questionText.innerText = `${data.numb}. ${data.question}`;
+            qCurr.innerText = index + 1;
+            
+            optionList.innerHTML = "";
+            
+            data.options.forEach(opt => {
+                const li = document.createElement("li");
+                li.classList.add("option");
+                li.innerText = opt;
+                li.setAttribute("onclick", "selectOption(this)");
+                optionList.appendChild(li);
+            });
+
+            nextBtn.style.display = "none";
+        }
+
+        function selectOption(el) {
+            const userAns = el.innerText;
+            const correctAns = questions[questionCount].answer;
+            const allOptions = optionList.children;
+
+            if(userAns === correctAns) {
+                userScore++;
+                currentScoreEl.innerText = userScore;
+                el.classList.add("correct");
+                el.innerHTML += ` <span>&#10003;</span>`;
+            } else {
+                el.classList.add("wrong");
+                el.innerHTML += ` <span>&#10007;</span>`;
+
+                // Auto Show Correct
+                for(let i=0; i < allOptions.length; i++) {
+                    if(allOptions[i].innerText === correctAns) {
+                        allOptions[i].classList.add("correct");
+                        allOptions[i].innerHTML += ` <span>&#10003;</span>`;
+                    }
+                }
+            }
+
+            // Disable all options
+            for(let i=0; i < allOptions.length; i++) {
+                allOptions[i].classList.add("disabled");
+            }
+
+            nextBtn.style.display = "block";
+        }
+
+        function nextQuestion() {
+            if(questionCount < questions.length - 1) {
+                questionCount++;
+                loadQuestion(questionCount);
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            quizBox.style.display = "none";
+            resultBox.style.display = "block";
+            document.getElementById("final-score").innerText = userScore;
+            document.getElementById("final-total").innerText = questions.length;
+        }
+
+    </script>
+</body>
+</html>
